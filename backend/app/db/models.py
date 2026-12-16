@@ -73,6 +73,7 @@ class Post(Base):
     author_name: Mapped[str]
     author_headline: Mapped[str | None] = mapped_column(String(300))
     posted_at: Mapped[datetime | None]
+    retrieved_at: Mapped[datetime] = mapped_column(default=utc_now)
     snippet: Mapped[str] = mapped_column(String(300))
     provider_ref: Mapped[str | None]
     phrase_match: Mapped[str] = mapped_column(String(14))

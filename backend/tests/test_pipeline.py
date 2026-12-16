@@ -264,6 +264,7 @@ def test_pipeline_matches_independent_raw_fixture_counts(db: Session) -> None:
         )
 
     assert all(post.comments_retrieved == raw_counts[post.url] for post in posts)
+    assert all(post.retrieved_at >= run.created_at for post in posts)
     variants = [post.provider_ref for post in posts if post.phrase_match == "variant"]
     assert variants == [
         post["provider_ref"] for post in raw["posts"] if DEFAULT_PHRASE not in post["snippet"]
