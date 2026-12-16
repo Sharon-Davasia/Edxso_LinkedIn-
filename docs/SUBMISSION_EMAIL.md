@@ -1,20 +1,17 @@
-# Submission email draft
+# Submission email draft (complete only after verification)
 
-**Subject:** EDXSO take-home — LinkedIn School Influencer Discovery
+Subject: EDXSO AI Intern Assignment — School Influence Discovery
 
-Hello EDXSO team,
+Hello,
 
-Here is my local MVP submission:
+I am sharing the School Influence Discovery local MVP and its technical note.
 
-- Repository: `<ADD REPOSITORY LINK>`
-- Demo video: `<ADD VIDEO LINK>`
+- Repository URL: `<add after branch push is verified>`
+- Review branch: `arena/4b9a1156-edxso-linkedin`
+- Demo recording: `<pending; add only after a genuine 5–10 minute recording exists>`
+- Demo data: explicitly labeled synthetic test dataset, not live LinkedIn data
 
-**Data path:** The demo uses `LABELED_TEST_DATASET`; the separate manually supplied run is summarized in the technical note. The tool does not scrape LinkedIn.
+The current source-mode, AI/model, coverage, and verification limitations are documented in the README and assignment report. I have not claimed live provider access or complete commenter retrieval.
 
-**Limits:** The app is not deployed, and LinkedIn-wide coverage and real-data ranking accuracy remain unverified.
-
-**Next steps:** Review authorized data access and model-provider terms, then calibrate the reporting gate on labeled outcomes.
-
-The attached CSV and JSON are from the labeled run shown in the recording.
-
-Thank you.
+Regards,
+`<your name>`
