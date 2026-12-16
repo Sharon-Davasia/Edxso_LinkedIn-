@@ -107,7 +107,7 @@ cd frontend
 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- --hostname 0.0.0.0
 ```
 
-Open <http://localhost:3000>. For hosted previews, use the preview proxy URL rather than making browser code call a sandbox-local address; configure `FRONTEND_ORIGIN` and `NEXT_PUBLIC_API_BASE_URL` for the actual environment.
+Open <http://127.0.0.1:3000> (this matches the default `FRONTEND_ORIGIN`). If you prefer `localhost`, set `FRONTEND_ORIGIN=http://localhost:3000` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before starting/building the apps. For hosted previews, use the preview proxy URL rather than making browser code call a sandbox-local address; configure both settings for the actual environment.
 
 ### Windows PowerShell
 
