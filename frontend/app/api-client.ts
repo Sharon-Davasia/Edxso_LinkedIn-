@@ -61,7 +61,7 @@ export type Run = {
 };
 
 export type Post = {
-  id: string; url: string; author_name: string; posted_at: string | null; snippet: string;
+  id: string; url: string; author_name: string; posted_at: string | null; retrieved_at: string; snippet: string;
   phrase_match: "exact" | "variant" | "tokens_all" | "tokens_partial" | "none";
   comments_retrieved: number;
   comment_count_reported: number | null; expected_comment_count: number | null;

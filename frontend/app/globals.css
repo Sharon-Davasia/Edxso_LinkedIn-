@@ -323,7 +323,9 @@ summary { cursor: pointer; }
 .post-card small, .post-footer, .post-count { color: var(--muted); font-size: .74rem; }
 .post-snippet { font-size: .82rem; line-height: 1.45; }
 .post-count { margin-top: auto; padding-top: 11px; font: 600 .66rem/1.4 var(--mono); }
-.post-footer { min-height: 32px; padding: 2px 8px; border-top: 1px solid var(--line); }
+.post-footer { min-height: 32px; padding: 4px 8px; border-top: 1px solid var(--line); }
+.post-dates { display: grid; gap: 2px; }
+.post-imported { color: var(--muted); font-size: .67rem; }
 .post-footer a { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; }
 .post-footer a:hover { background: var(--mint); }
 .post-id { display: inline-flex; align-items: center; justify-content: center; padding: 4px 6px; border: 1px solid var(--mint-line); border-radius: 5px; background: var(--mint); color: var(--mint-ink); font: 680 .75rem/1.2 var(--mono); white-space: nowrap; }
