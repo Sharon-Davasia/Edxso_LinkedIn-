@@ -203,6 +203,27 @@ def test_extraction_merges_provider_id_alias_across_posts(db: Session) -> None:
     assert set(db.scalars(select(PostCommentLink.id))) == {link.id for link in links}
 
 
+def test_extended_fixture_supports_alt_phrase_and_cross_post_deduplication(db: Session) -> None:
+    phrase = "school leadership partnerships"
+    provider = TestProvider(PROJECT_ROOT / "backend/data/test_dataset_extended/dataset.json")
+    posts, _ = provider.discover_posts(phrase, limit=5)
+    comments, _ = provider.fetch_comments(posts)
+    assert len(posts) == 2 and {post.phrase_match for post in posts} == {"tokens_partial"}
+    assert len(comments) == 22
+
+    summary = run_stages_1_to_3(db, phrase=phrase, provider=provider, posts_per_run=5)
+    assert summary.counts == RunCounts(2, 22, 20, 22, 2, 0)
+    repeat_people = db.scalars(select(Commenter).where(Commenter.run_id == summary.run_id)).all()
+    links = db.scalars(
+        select(PostCommentLink).where(PostCommentLink.run_id == summary.run_id)
+    ).all()
+    post_counts = Counter(link.commenter_id for link in links)
+    assert {person.display_name for person in repeat_people if post_counts[person.id] > 1} == {
+        "Test Persona 106",
+        "Test Persona 107",
+    }
+
+
 def test_pipeline_matches_independent_raw_fixture_counts(db: Session) -> None:
     raw = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
     raw_counts: Counter[str] = Counter()
