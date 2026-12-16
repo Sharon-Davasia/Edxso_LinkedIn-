@@ -67,8 +67,8 @@ Fill these fields only from actual command results; do not reuse inherited repor
 | Alternate phrase run | **Not freshly verified:** arbitrary phrase input exists and an extended synthetic fixture is documented; full pipeline requires the backend runtime. |
 | Live vendor and model verification | **Not performed:** requires authorized accounts/configuration and a fresh live run. |
 | Genuine recording | **Pending:** requires screen recording facility and actual integrated application run. |
-| Branch commit / push / PR | Pending until GitHub operations are confirmed |
+| Branch commit / push / PR | **Pushed and PR opened.** Review branch: [`arena/4b9a1156-edxso-linkedin`](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/tree/arena/4b9a1156-edxso-linkedin); [PR #1](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/pull/1). |
 
 ## Provenance and changed scope
 
-The inspected baseline commit already contained the UI, providers, pipeline, database, model interfaces, tests, and prior documentation. This sprint preserves that architecture. Changes in the current branch should be attributed only to its Git diff; historical evidence claims in inherited documents were not treated as fresh verification and have been removed or replaced in evaluator-facing documents. No credential or private data should be added to the repository.
+The inspected baseline commit already contained the UI, providers, pipeline, database, model interfaces, tests, and prior documentation. This sprint preserves that architecture. Material contributions in the branch are per-post retrieval/import timestamps (including a migration/backfill and API/UI/CSV/JSON exposure), product identity alignment, an npm audit lockfile fix, and corrections to inherited unsupported submission claims. Attribute only the current branch diff to this sprint; historical evidence claims were not treated as fresh verification. No credentials or private data were added.

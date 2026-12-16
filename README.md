@@ -40,7 +40,7 @@ The interface and CLI show source labels, run stage states, counts, warnings, an
 
 The working tree was inspected at base commit [`7391350`](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/commit/739135072a6e4c48f14dd04ed089eb48c5a5b24c). The dashboard, FastAPI/CLI, provider interfaces, SQLite pipeline, ranking, exporters, test suite, and much of the documentation were already present in that baseline. They are preserved rather than represented as newly authored here.
 
-This sprint's material contributions are limited to the changes visible in this branch's Git diff, principally correcting unsupported inherited submission claims and consolidating evaluator-facing setup, technical, and demo instructions. The assigned coding environment assisted with these edits; no particular model or external AI coding product is claimed. See [the short technical note](TECHNICAL_NOTE.md) for current implementation references and status.
+Material changes in this sprint include a per-post retrieval/import timestamp exposed in the API, UI, and exports (with a migration/backfill), aligning product identity, fixing the audited frontend dependency lockfile, and correcting unsupported inherited submission claims. Attribute only changes visible in this branch's diff to this sprint. AI-assisted development was used in this Arena session; no particular model or external AI coding product is claimed. See [the short technical note](TECHNICAL_NOTE.md) for current implementation references and status.
 
 ## Source modes and responsible access
 
