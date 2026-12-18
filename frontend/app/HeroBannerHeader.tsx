@@ -104,10 +104,10 @@ export function HeroBannerHeader({ source }: { source: Source }) {
     initial={false} animate={reduced ? { opacity: 1, y: 0 } : { opacity: [0.78, 1], y: [10, 0] }} transition={{ duration: reduced ? 0 : 0.45 }}>
     {failed ? <HeroArtwork /> : <Image className="editorial-art" src="/hero-edxso-banner.png" alt="" width={2160} height={675} unoptimized preload onError={() => setFailed(true)} />}
     <div className="editorial-content">
-      <div className="editorial-labels"><span className="editorial-eyebrow"><Sparkles size={12} /> EDXSO AI <span aria-hidden="true">•</span> K–12 ECOSYSTEM INTELLIGENCE</span>
+      <div className="editorial-labels"><span className="editorial-eyebrow"><Sparkles size={12} /> EDXSO AI <span aria-hidden="true">•</span> EVIDENCE-LINKED DISCOVERY</span>
       <span className="editorial-source">{sourceLabels[source]}</span></div>
-      <h1 id="hero-title">Rank K–12 outreach candidates</h1>
-      <p>Search posts by phrase and trace each ranked result back to the source comments.</p>
+      <h1 id="hero-title">From a search phrase to relevant school-network relationships.</h1>
+      <p>Discover the conversation. Understand the people. Trace every result.</p>
       <ul className="editorial-pills">
         <li><ShieldCheck size={13} /> No LinkedIn scraping</li>
         <li><GitBranch size={13} /> 6-Stage AI Pipeline</li>

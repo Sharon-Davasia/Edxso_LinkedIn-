@@ -52,7 +52,7 @@ const getDarkMode = () => window.localStorage.getItem("edxso-theme") === "dark";
 function Brand() {
   return <a href="#top" className="brand" aria-label="EDXSO School Influencer Discovery home">
     <span className="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 10.5 16 5l10 5.5L16 16 6 10.5Z" fill="currentColor" /><path d="m6 16 10 5.5L26 16M6 21.5 16 27l10-5.5" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg></span>
-    <span><b>EDXSO AlignIQ</b><small>School Influencer Discovery</small></span>
+    <span><b>School Influence Discovery</b><small>EDXSO · Evidence-linked relationships</small></span>
   </a>;
 }
 

@@ -29,6 +29,7 @@ _CSV_POST_FIELDS = {
     "post_url": "url",
     "post_author": "author_name",
     "post_date": "posted_at",
+    "post_retrieved_at": "retrieved_at",
     "post_snippet": "snippet",
     "phrase_match": "phrase_match",
     "comments_retrieved": "comments_retrieved",

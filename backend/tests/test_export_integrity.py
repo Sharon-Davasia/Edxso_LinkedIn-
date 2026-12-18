@@ -23,7 +23,8 @@ FIELDS = set(
         "run_id phrase data_source rank total_score persona_fit "
         "multi_school_reach engagement_depth "
         "commenter_name profile_url headline role organization location persona_label explanation "
-        "post_url post_author post_date post_snippet comment_excerpt commented_at "
+        "post_url post_author post_date post_retrieved_at post_snippet "
+        "comment_excerpt commented_at "
         "school_ecosystem_signals all_post_urls analysis_quality analysis_status"
     ).split()
 )
@@ -66,6 +67,13 @@ def _verify(session: Session, run_id: str, folder: Path, method: str, *, bom: bo
     assert len(posts) == len(payload["posts"]) == 5
     assert (
         {p.id for p in posts} == {p["id"] for p in payload["posts"]} == {r["post_id"] for r in rows}
+    )
+    csv_imported_at = {row["post_id"]: row["post_retrieved_at"] for row in rows}
+    json_imported_at = {post["id"]: post["retrieved_at"] for post in payload["posts"]}
+    assert (
+        csv_imported_at
+        == json_imported_at
+        == {post.id: post.retrieved_at.isoformat() + "+00:00" for post in posts}
     )
     assert len(rows) == len(links) == 76
     assert {link.commenter_id for link in links} == {p.id for p in people}

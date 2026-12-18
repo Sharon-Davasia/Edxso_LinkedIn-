@@ -33,6 +33,12 @@ function RelativeDate({ value }: { value: string | null }) {
   return <time dateTime={value ?? undefined} title={dateLabel(value)}>{relativeDate(value, now)}</time>;
 }
 
+function ImportedAt({ value }: { value: string }) {
+  const timestamp = new Date(value);
+  if (!Number.isFinite(timestamp.getTime())) return <small className="post-imported">Import time unavailable</small>;
+  return <small className="post-imported"><time dateTime={value}>Imported {timestamp.toLocaleString()}</time></small>;
+}
+
 export function QuickRefine({ update, onPhrase }: { update: (filters: Partial<Filters>) => void; onPhrase: (phrase: string) => boolean }) {
   const [command, setCommand] = useState("");
   const [message, setMessage] = useState("");
@@ -120,7 +126,7 @@ export function Workbench({ source, activeId, csvAvailable, posts, people, visib
             <span className="post-count">{post.comments_retrieved} retrieved · {post.comment_count_reported == null ? "reported total unknown" : `${post.comment_count_reported} reported`}</span>
             <small>{post.comment_completeness}</small>
           </button>
-           <div className="post-footer"><RelativeDate value={post.posted_at} />{url && <a href={url} target="_blank" rel="noreferrer" aria-label={`Source link for ${labels.get(post.id)}${testSource ? " (synthetic placeholder)" : ""}`}><ArrowUpRight size={16} /></a>}</div>
+           <div className="post-footer"><span className="post-dates"><RelativeDate value={post.posted_at} /><ImportedAt value={post.retrieved_at} /></span>{url && <a href={url} target="_blank" rel="noreferrer" aria-label={`Source link for ${labels.get(post.id)}${testSource ? " (synthetic placeholder)" : ""}`}><ArrowUpRight size={16} /></a>}</div>
            {commenters.length > 0 && <div className="avatar-stack" role="group" aria-label={`${commenters.length} distinct commenters on ${labels.get(post.id)}`}>
               {commenters.slice(0, 3).map(person => <CommenterAvatar key={person.id} person={person} source={source} size={24} />)}{commenters.length > 3 && <span aria-hidden="true">+{commenters.length - 3}</span>}
            </div>}

@@ -1,6 +1,6 @@
 import csv
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from time import monotonic
 
@@ -71,6 +71,7 @@ async def test_api_explicit_paths_and_waiting_upload(api_client: httpx.AsyncClie
         assert list(detail["stage_statuses"].values()) == ["completed"] * 5
         post = (await client.get(f"{path}/posts")).json()[0]
         assert post["snippet"] == "K12 B2B Sales"
+        assert datetime.fromisoformat(post["retrieved_at"]).tzinfo is not None
         assert post["comments_retrieved"] == 1 and post["expected_comment_count"] is None
         assert post["comment_completeness"] == "completeness unverified"
         assert any("completeness unverified" in warning for warning in detail["warnings"])

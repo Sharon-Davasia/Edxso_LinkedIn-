@@ -6,12 +6,12 @@ import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EDXSO | School influencer discovery",
-  description: "Rank K–12 outreach candidates from authorized data and trace scores to their sources.",
+  title: "School Influence Discovery | EDXSO",
+  description: "From a search phrase to relevant school-network relationships, with evidence-linked results.",
   other: { "page-type": "software", "site-kind": "software" },
   openGraph: {
-    title: "EDXSO | School influencer discovery",
-    description: "Rank K–12 outreach candidates and trace every score to its source.",
+    title: "School Influence Discovery | EDXSO",
+    description: "Discover the conversation. Understand the people. Trace every result.",
     type: "website",
   },
 };

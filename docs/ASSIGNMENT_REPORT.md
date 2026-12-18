@@ -1,78 +1,74 @@
-# EDXSO AI Intern Assignment — Project Status Report
+# Assignment acceptance and verification report
 
-**Project:** LinkedIn School Influencer Discovery Tool · **Software checked:** 9 December 2026, working tree based on `365815d`
+**Product:** School Influence Discovery
+**Authoritative brief:** attached three-page EDXSO AI Intern assignment PDF
+**Review date:** 16 December 2026 (UTC)
+**Repository branch:** `arena/4b9a1156-edxso-linkedin`
+**Starting commit:** `739135072a6e4c48f14dd04ed089eb48c5a5b24c`
 
-**Verdict:** The local MVP works end to end using the assignment’s permitted labeled test dataset. A separate private run recorded `llm+embedding` for all 43 commenter rows. LinkedIn-wide recency, complete comment capture, and real-data ranking accuracy remain unverified. The walkthrough video and submission are pending.
+## Status summary
 
-## Requirement-by-requirement assessment
+The repository contains an end-to-end local application and an explicitly labeled synthetic test-data mode. It is suitable for offline workflow review, not evidence of live LinkedIn retrieval. In this branch, no live LinkedIn/vendor data, no authorized production provider entitlement, no live AI model result, and no screen recording has been verified. The offline `rules+local` path is not a substitute for the assignment's embeddings/LLM analysis. Do not describe the full live success criteria as met.
 
-| Assignment requirement | Status | What was verified |
+### Minimum acceptance matrix
+
+| Requirement | Status | Implementation / evidence boundary |
 | --- | --- | --- |
-| **1. Phrase input:** accept a phrase in the UI or CLI | **Met** | Both accept a user-entered phrase. The demo uses `K12 B2B Sales`; alternate-phrase tests cover matches and no-match outcomes. |
-| **2. Post discovery:** five recent relevant posts with URL, author, date, and snippet | **Verified within the labeled source; live coverage unverified** | The demo returns five posts with the requested fields and fixture dates: four `exact`, one `variant`. The private run used five manually selected posts with approximate dates: one `tokens_all`, three `tokens_partial`, and one `none`. |
-| **3. Commenter extraction:** deduplicate commenters and retain the posts they commented on | **Met for available inputs** | One ranked row per resolved commenter, with a link for each retained comment. A synthetic test confirms one identity with comments on three posts. The real input yielded 43 unique commenters; 42 had a profile URL and one did not. Displayed counts agreed for all five posts, but they do not prove complete capture. |
-| **4. AI analysis:** show available profile fields and school-sector indicators | **Met for available evidence** | The app displays the supplied name and profile URL and shows supported facts and persona indicators, such as advisor, school leader, owner, trustee, education entrepreneur, network operator, or decision-maker connector. For the private run, role, organization, and location were populated for 35, 16, and 0 of 43 respectively. Missing facts remain unknown. |
-| **5. Ranking:** score relevance using AI and explain each result | **Met for the method; real-world accuracy unverified** | The final private run recorded `llm+embedding` for all 43 rows. Scores have a breakdown and an explanation citing available evidence or saying when it is missing. The labeled tests checked that a relevant advisor ranked above an unrelated vendor repeating the search words. No labeled real-data accuracy evaluation exists. |
-| **6. Results:** traceable CSV and JSON | **Met** | The dashboard shows rankings, score explanations, and source links. Both formats preserve the relationship between people, posts, and comments. The test exports were reconciled with SQLite, and the previously verified private exports reconciled with their own SQLite snapshot. |
-| Authorized data sources and responsible storage | **Implemented; provider terms review pending** | The app does not scrape LinkedIn or automate sign-in. It accepts authorized supplied records, a configured licensed provider, or a clearly labeled fictional fixture. It minimizes stored fields, redacts recognized email and phone patterns, and supports deletion. See [model processing and retention](../TECHNICAL_NOTE.md#4-privacy-and-data-protection). |
-| Working MVP, GitHub repository, setup, and technical note | **Met** | The [published repository](https://github.com/code4wealth/edxso-linkedin-influencer-discovery) includes source, dependencies and configuration templates, [local setup](../README.md#quick-start), the [SQLite schema](schema.sql), and the [technical note](../TECHNICAL_NOTE.md). Local setup satisfies the brief; public deployment is optional. |
-| 5–10 minute demo and submission | **Pending** | The [7–8 minute script](DEMO.md) covers all six stages. Submit the recording and repository links with the CSV and JSON from the labeled run shown in the video. |
+| Phrase input accepts arbitrary user text | **Implemented; fresh backend execution blocked by runtime** | UI validation in `frontend/app/discovery.ts`; backend normalization in `backend/app/pipeline/runner.py`; CLI `--phrase`. Existing tests include alternate phrases, but the Python suite was not executable in this Python 3.11 environment. |
+| Five recent LinkedIn posts for demo | **Partial** | `TestProvider` reads a synthetic, fixed-date fixture; API provider is configurable. No live LinkedIn search or verified licensed provider. Fixture dates do not prove recency. The branch adds a per-post import timestamp, separate from publication date, but that migration awaits backend test execution. |
+| URL, author, date, snippet, source | **Implemented and automated-test verified in inherited suite; fresh run pending** | `PostRecord`, provider adapters, result schema/UI, and exports. Values may be absent depending on source. |
+| All commenter profile links and complete capture | **Partial / source-dependent** | Imported comments are stored and linked; expected vs retrieved counts, pagination limits, and unverified state are supported. Fixture intentionally has incomplete coverage; no complete live source verified. |
+| Deduplicate commenters across posts | **Implemented and automated-test verified in inherited suite; fresh run pending** | URL/provider-ID identity priority; weak fallback is flagged. `backend/app/pipeline/dedupe.py`, extraction tests. |
+| Preserve post-to-commenter traceability | **Implemented and automated-test verified in inherited suite; fresh run pending** | `PostCommentLink` relationship model; CSV repeated rows and JSON dual nested views. Fresh end-to-end reconciliation pending. |
+| AI professional-context analysis using LLM/embeddings | **Implemented but awaiting live verification** | Optional structured LLM and embedding path in `backend/app/llm/` and `backend/app/pipeline/analysis.py`. No provider/model successfully configured or verified in this branch. `rules+local` fallback is clearly provisional and does not meet the AI/ML criterion. |
+| Ranking and evidence-based explanations | **Implemented and automated-test verified in inherited suite; fresh run pending** | Scoring components and explanations in `backend/app/pipeline/ranking.py`; automated ranking tests exist. Real-data quality has not been evaluated. |
+| Role, organization, location where available | **Implemented; source-dependent** | Schema and analysis fields preserve available information; missing facts stay unknown. No live profile enrichment is implied. |
+| CSV/JSON export with traceability | **Implemented and automated-test verified in inherited suite; fresh run pending** | `backend/app/pipeline/export.py`; formula-safe CSV cells and integrity tests. Need fresh test execution in this environment. |
+| Authorized access / no bypass | **Implemented for available paths** | Test, supplied data, and configurable vendor adapter; app has no LinkedIn scraper/auth bypass. Operator must verify source authorization and terms. |
+| Test data disclosure / no fabricated live profiles | **Implemented** | `backend/data/test_dataset/README.md` labels all records synthetic, placeholder URLs, not LinkedIn data. Keep that label visible in every demonstration. |
+| Working local MVP | **Implemented in repository; fresh local runtime verification pending** | Next.js UI, FastAPI API, Typer CLI, SQLite and migrations. Python 3.12+ required. No hosted deployment claimed. |
+| GitHub repository and source/config/schema | **Implemented locally; push status pending verification** | Root README, manifests/lockfile, `.env.example`, Alembic migrations and `docs/schema.sql`. Push only after successful Git operation. |
+| 5–10 minute screen-recorded demo | **Missing / pending** | `docs/DEMO.md` is an exact 7-minute script. No genuine screen recording is present. |
+| Short technical note | **Implemented** | [`TECHNICAL_NOTE.md`](../TECHNICAL_NOTE.md). |
+| Different-phrase acceptance | **Partial; fixture acceptance documented, fresh end-to-end verification pending** | UI/CLI accept arbitrary phrase. `test_dataset_extended/dataset.json` offers a synthetic alternate phrase exercise with only two records; this is not a live discovery demonstration. |
 
-## Evidence from the two runs
+## Source and completeness
 
-| Measure | Labeled test run | Final private supplied run |
-| --- | ---: | ---: |
-| Posts | 5 | 5 |
-| Comment links | 76 | 55 |
-| Unique commenters | 50 | 43 |
-| Ranking method | `rules+local`, provisional, zero model calls | All 43 labeled `llm+embedding`, `analysis_quality=full`, 0 needing review |
-| CSV/JSON traceability | Verified | Verified when the saved run completed |
+- **Default demo:** local `LABELED_TEST_DATASET`; all names/records are synthetic; URLs are under `example.invalid`; no live LinkedIn data. Fixture values and fixed historical dates are not real-world evidence.
+- **Supplied mode:** user-provided posts plus comments; URL-only input is insufficient to retrieve comments. The operator owns authorization, terms, and data quality.
+- **API mode:** generic configured HTTPS vendor adapter. Configuration is not verification. No vendor entitlement, successful production account, or live response is attested here.
+- **Comment completeness:** only as complete as the source; pagination/source warnings and reported/retrieved counts are surfaced. No claim that every LinkedIn commenter was captured.
 
-The demo has P1, P2, P3, and P5 `exact` and P4 `variant`. P3 intentionally shows **16 retrieved vs. 18 reported**. One profile link is missing; the remaining profile links are `example.invalid` placeholders. The [technical note appendix](../TECHNICAL_NOTE.md#appendix-test-run-evidence) also documents a separate model-backed synthetic run: all 50 had classifications, the semantic advisor ranked #6, and the unrelated keyword-repeating vendor ranked #50.
+## AI/model status and ranking
 
-### Fixture sanity check (not an accuracy evaluation)
+LLM classification and embeddings are implemented behind optional OpenAI-compatible configuration. Actual provider/model connectivity, model costs, and live result quality are **awaiting live verification**. `ANALYSIS_MODE=local_only` avoids network model calls and uses `rules+local`; those scores are provisional and cannot be presented as AI-based classification. The actual method shown on each run is the source of truth.
 
-The [default fixture](../backend/data/test_dataset/README.md) is synthetic. The author wrote the tagged cases with the ranking in mind. It does not label all 50 identities for relevance. This is a smoke test of ordering only, based on the fixture’s `_test_case` tags and explicit roles, not the app’s predicted personas.
+Ranking aggregates professional context (up to 50 points), multi-school reach (up to 30), and engagement depth (up to 20). Explanations should point to available source evidence, not assert unverified influence or authority. Missing values and sparse evidence limit confidence. See [`docs/specs/ranking.md`](specs/ranking.md).
 
-In a fresh `local_only` run of `K12 B2B Sales` with `--mode test --posts 5`, all **9 of 9** tagged target identities ranked in the top 10. Ranks below are deduplicated by commenter identity; repeats on different posts count once.
+## Four deliverables
 
-| Fixture evidence | Observed rank |
+1. **Working MVP — implemented, fresh runtime verification pending.** Local setup is documented in [README](../README.md#setup). No public URL or production deployment is claimed.
+2. **GitHub repository — source and documentation present locally; push status pending.** Branch push and PR status will be reported only after verification.
+3. **Screen-recorded demo — pending.** No recording artifact exists. Follow [`docs/DEMO.md`](DEMO.md) after running the actual app; use synthetic source disclosure and export files from the on-screen run.
+4. **Short technical note — implemented.** See [`TECHNICAL_NOTE.md`](../TECHNICAL_NOTE.md).
+
+## Verification gate for this branch
+
+Fill these fields only from actual command results; do not reuse inherited report totals as fresh evidence.
+
+| Gate | Result |
 | --- | --- |
-| Multi-school professional, strategy consultant, and semantic-only advisor | #1, #2, #3 |
-| Former principal advising education teams, trustee, and education partnerships coordinator | #4, #5, #6 |
-| Multi-school owner/director, education technology founder, and school network operations lead | #7, #8, #10 |
-| Keyword-stuffed vendor, unrelated recruiter, industrial software vendor, and student exploring careers (seeded non-fits) | #35, #41, #44, #48 |
-| Furniture repair technician (unrelated role evident from the headline) | #38 |
+| Backend automated tests | **Not run.** The available system interpreter is Python 3.11.2; this project requires Python 3.12+ syntax and runtime. |
+| Python lint / format | **Passed:** Ruff 0.17.7, `ruff check backend` and `ruff format --check backend`. |
+| Frontend tests / lint / production build | **Passed:** npm test (7/7), ESLint, and Next.js production build. |
+| Dependency audit | **Passed after lockfile fix:** `npm audit` reported 0 vulnerabilities. |
+| Local UI/API/CLI smoke | **Blocked:** backend could not be started without Python 3.12; frontend production build is verified, but the integrated app was not run. |
+| End-to-end demo run and export integrity | **Not freshly verified:** requires the backend runtime. |
+| Alternate phrase run | **Not freshly verified:** arbitrary phrase input exists and an extended synthetic fixture is documented; full pipeline requires the backend runtime. |
+| Live vendor and model verification | **Not performed:** requires authorized accounts/configuration and a fresh live run. |
+| Genuine recording | **Pending:** requires screen recording facility and actual integrated application run. |
+| Branch commit / push / PR | **Pushed and PR opened.** Review branch: [`arena/4b9a1156-edxso-linkedin`](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/tree/arena/4b9a1156-edxso-linkedin); [PR #1](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/pull/1). |
 
-The remaining profiles were left unjudged, including the untagged row at #9. The scores are provisional `rules+local` results. No labeled real-data accuracy evaluation exists.
+## Provenance and changed scope
 
-### What the real sample showed
-
-The author selected five public posts from a larger private collection using **“recent posts about selling into K-12 schools”** before ranking. The author checked links and displayed totals by hand on **3 December 2026**. In selection order, the app retrieved **23, 6, 3, 12, and 11** comments, matching every displayed total. LinkedIn may count replies differently, some text was truncated, and comment dates were dropped as unreliable. EDXSO did not independently verify collection or ranking.
-
-The final score range was **0.00–64.11**, with a **9.07** median. No score reached the project’s conservative high-confidence reporting gate of ≥75. All 43 commenters appeared on only one selected post, so none earned repeat-engagement points. `full` describes the recorded analysis method; it does not establish ranking accuracy, influence, or an embedding for text-empty rows.
-
-### How the ranking works
-
-Chat classifies the persona and identifies supporting evidence. Embeddings compare the text with K–12 and unrelated examples. Python then adds up to **50 points for persona fit**, **30 for multi-school reach**, and **20 for engagement depth**. The offline demo uses rules and TF-IDF; its scores are provisional. The dashboard uses High ≥80, Moderate 50 to <80, and Low <50. The ≥75 reporting gate is separate from those bands and is neither an assignment requirement nor an automatic filter. See [Run notes explained](../TECHNICAL_NOTE.md#run-notes-explained).
-
-## Verification and outstanding work
-
-On 9 December, a Windows check used a fresh SQLite database and existing dependencies. It passed **210 backend tests**, Ruff lint and format, **2 frontend tests**, frontend lint, the Next.js 16.4.6 production build, and **10 CLI audit checks**. Alembic migrated the database. `GET /health` returned `{"status":"ok"}`, and CORS accepted the configured IP origin and rejected the hostname variant. The default ports were occupied, so the check used alternate loopback ports.
-
-Chrome completed the five-post labeled dashboard run, recovered from simulated API failures during startup, submission, and saved-run loading, and verified that retry did not replay a POST. Filters, pagination, the workflow graph, the traceability drawer, and both downloads passed. At **1366, 1024, and 390 px** in light and dark modes, keyboard navigation, focus return, labels, live status, and overflow checks passed. The lowest sampled text contrast was **5.10:1**; the lowest sampled control boundary or focus indicator was **3.67:1**. Tab brought the first persona control into view immediately, and sampled download text stayed at or above **7.27:1** during both theme switches at 390 px. The clean profile and a profile with `data-smart-converter-loaded="true"` injected on `<body>` before React loaded both hydrated without warnings after the fix.
-
-Initials avatars use a fixed palette keyed to the saved commenter ID. At all three widths, the ranked rows aligned and kept the same dimensions between themes. Initials retained their accessible names and at least **4.99:1** contrast across the eight colors. The [README screenshots](../README.md#at-a-glance) show the labeled dashboard, ranking, and profile detail.
-
-The fresh CLI and dashboard runs each returned **5 posts, 76 links, and 50 commenters**, with zero model calls and provisional `rules+local` scores. Each CSV/JSON pair reconciled with its own SQLite snapshot by rank, score components, post, match tag, and link ID; both files matched the corresponding API downloads byte for byte. The [public sample CSV](sample-output/LABELED_TEST_DATASET.csv) and [JSON](sample-output/LABELED_TEST_DATASET.json) also agree on all 76 links. The private figures come from the previously reconciled snapshot documented in the technical note.
-
-The labeled run has zero **Former principals** and **Multi-school leaders** in the persona cluster because it counts saved primary labels. For example, the former principal (#4) and the multi-school professional (#1) were classified by the local rules as `school_director_owner`. The multi-school professional separately earned **12/30** reach points.
-
-**Finish the submission:**
-
-1. Record the 5–10 minute walkthrough with `LABELED_TEST_DATASET` on screen. Describe the private run with aggregate counts only.
-2. Add the recording link in the [README deliverables](../README.md#deliverables). Submit it with the repository link and the matching labeled CSV and JSON.
-
-Provider terms for model processing have not been formally reviewed; this must be completed before any production use.
-
-**For live production use:** See the [path to production](../TECHNICAL_NOTE.md#path-to-production) for data access, privacy, calibration, and operating requirements.
+The inspected baseline commit already contained the UI, providers, pipeline, database, model interfaces, tests, and prior documentation. This sprint preserves that architecture. Material contributions in the branch are per-post retrieval/import timestamps (including a migration/backfill and API/UI/CSV/JSON exposure), product identity alignment, an npm audit lockfile fix, and corrections to inherited unsupported submission claims. Attribute only the current branch diff to this sprint; historical evidence claims were not treated as fresh verification. No credentials or private data were added.

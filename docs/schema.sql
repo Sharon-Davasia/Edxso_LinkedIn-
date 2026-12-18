@@ -1,5 +1,5 @@
 -- SQLite schema from sqlite_schema after `python -m alembic upgrade head`
--- against an empty database (revision 0008_profile_facts).
+-- against an empty database (revision 0009_post_retrieval_timestamp).
 -- DDL only: no records, including no Alembic version row. Apply migrations
 -- to initialize or upgrade the application database.
 PRAGMA foreign_keys = ON;
@@ -43,6 +43,7 @@ CREATE TABLE "posts" (
     comments_retrieved INTEGER NOT NULL,
     author_headline VARCHAR(300),
     comment_retrieval_unverified BOOLEAN DEFAULT '0' NOT NULL,
+    retrieved_at DATETIME NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT uq_posts_run_url UNIQUE (run_id, url),
     CONSTRAINT ck_posts_snippet_length CHECK (instr(snippet, char(0)) = 0 AND length(snippet) <= 300),

@@ -1,309 +1,275 @@
-# EDXSO LinkedIn School Influencer Discovery
+# School Influence Discovery
 
-Rank K–12 outreach candidates from authorized posts and comments. Each ranked result links back to the comments used to score it.
+**From a search phrase to relevant school-network relationships.**
+**Discover the conversation. Understand the people. Trace every result.**
 
-[![CI](https://github.com/code4wealth/edxso-linkedin-influencer-discovery/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+School Influence Discovery is a local-first research tool for turning an arbitrary phrase into an evidence-linked review of school-ecosystem conversations. Its defining idea is **Evidence-Linked School Influencer Discovery**: every ranked person remains connected to the post and comment evidence used in the run.
 
-**Status: Working local MVP.** The dashboard and CLI run the labeled demo without credentials. The live provider adapter has been tested with mocks only.
+> **Source disclosure:** the bundled demo is synthetic test data, not LinkedIn data. No live LinkedIn discovery or comment retrieval is provided. A licensed-provider adapter and optional model interfaces exist, but production provider access and live model results have not been verified in this checkout. Never treat a configured credential as proof of access.
 
-[Quick start](#quick-start) · [Data sources](#access-path-and-data-sources) · [Run evidence](#results-and-evidence) · [Deliverables](#deliverables)
+## Contents
 
-## At a glance
+- [Problem and six-stage workflow](#problem-and-six-stage-workflow)
+- [Repository provenance](#repository-provenance)
+- [Source modes and responsible access](#source-modes-and-responsible-access)
+- [Setup](#setup)
+- [Run the required demonstration](#run-the-required-demonstration)
+- [Use the UI or CLI](#use-the-ui-or-cli)
+- [Data model, de-duplication, and traceability](#data-model-de-duplication-and-traceability)
+- [AI analysis and ranking](#ai-analysis-and-ranking)
+- [Exports](#exports)
+- [Privacy, retention, and deletion](#privacy-retention-and-deletion)
+- [Testing and verification](#testing-and-verification)
+- [Deliverables and demo recording](#deliverables-and-demo-recording)
+- [Costs, dependencies, and limitations](#costs-dependencies-and-limitations)
 
-1. **Phrase input:** Enter a phrase in the dashboard or CLI. The demo uses `K12 B2B Sales`.
-2. **Post discovery:** Select eligible posts from the chosen source (five by default) and record how each snippet matched.
-3. **Commenter extraction:** Deduplicate available commenters and keep the link from each comment to its post.
-4. **Context analysis:** Identify school-sector roles and signals from headlines and excerpts; leave unsupported facts unknown.
-5. **Ranking:** Score K–12 outreach fit and explain the points awarded.
-6. **Results:** Filter the ranked list, open source links, and download CSV or JSON.
+## Problem and six-stage workflow
 
-| Capability | What you get |
-| --- | --- |
-| Source selection | An offline fixture, authorized supplied files, or a configured licensed provider. Each run records its source. |
-| Explainable ranking | A score out of 100, component points, and a short rationale grounded in available evidence. |
-| Traceable exports | CSV and JSON snapshots that preserve the same links between posts, commenters, and comment excerpts. |
+Finding people who may understand school networks currently requires manually finding relevant conversations, opening comments, deduplicating commenters, and reviewing sparse professional evidence. This project organizes those tasks without bypassing access controls or claiming that limited sources provide complete coverage.
 
-![Discovery dashboard for K12 B2B Sales: 5 posts, 76 comment links, and 50 unique commenters](docs/images/dashboard-overview.webp)
+1. **Phrase input** — enter a phrase such as `K12 B2B Sales`; input is normalized and validated.
+2. **Post discovery** — select posts available from the chosen test, supplied-data, or configured provider source; record source, URL, author, date, snippet, and match status when available.
+3. **Commenter extraction** — import available comments, keep post-to-comment links, deduplicate by stable profile/provider identity where possible, and flag weak identities.
+4. **AI context analysis** — assess professional context from supplied headlines and relevant excerpts; preserve unknown facts and report the method and fallback status.
+5. **Explainable ranking** — score school-ecosystem relevance using the recorded analysis and available cross-post evidence; show component values, explanations, and uncertainty.
+6. **Results and export** — inspect posts, commenters, relationships, provenance, warnings, and download traceable CSV or JSON.
 
-*Labeled synthetic dataset: discovery setup and run overview.*
+The interface and CLI show source labels, run stage states, counts, warnings, analysis method, and known completeness limits. Each persisted post also records its retrieval/import timestamp separately from its publication date. A started run is not proof of successful or complete retrieval.
 
-![Ranked commenter list with initials avatars, filters, and download controls](docs/images/ranked-results.webp)
+## Repository provenance
 
-*Labeled synthetic dataset: ranked results and export controls.*
+The working tree was inspected at base commit [`7391350`](https://github.com/Sharon-Davasia/Edxso_LinkedIn-/commit/739135072a6e4c48f14dd04ed089eb48c5a5b24c). The dashboard, FastAPI/CLI, provider interfaces, SQLite pipeline, ranking, exporters, test suite, and much of the documentation were already present in that baseline. They are preserved rather than represented as newly authored here.
 
-![Commenter profile drawer showing the three score components and their points](docs/images/score-breakdown.webp)
+Material changes in this sprint include a per-post retrieval/import timestamp exposed in the API, UI, and exports (with a migration/backfill), aligning product identity, fixing the audited frontend dependency lockfile, and correcting unsupported inherited submission claims. Attribute only changes visible in this branch's diff to this sprint. AI-assisted development was used in this Arena session; no particular model or external AI coding product is claimed. See [the short technical note](TECHNICAL_NOTE.md) for current implementation references and status.
 
-*Labeled synthetic dataset: one commenter’s score breakdown.*
+## Source modes and responsible access
 
-## Access path and data sources
-
-LinkedIn offers no public API for general phrase-based post search or comment retrieval. This tool does not scrape LinkedIn or automate sign-in. The author manually collected posts and comments visible through their own account for the private run. Supplied records must include comments; post URLs only identify records already in the input. For production, use a licensed provider or authorized exports.
-
-| Mode | Source | Status |
+| Mode | What it reads | Honest status |
 | --- | --- | --- |
-| `test` | Labeled test dataset (synthetic, not real LinkedIn data) | Runs offline in `local_only`; recorded as `LABELED_TEST_DATASET`. |
-| `supplied` | Authorized JSON or a directory with `posts.csv` and `comments.csv` (`SUPPLIED`) | Use a configured file path or submit JSON in the dashboard. See the [input format and example](docs/REFERENCE.md#supplied-json-and-csv). |
-| `api` | Configured licensed third-party provider (`API`) | Tested with mocks; disabled without configuration. |
+| `test` | `backend/data/test_dataset/dataset.json`; fabricated names and reserved `example.invalid` URLs | **Labeled synthetic test data.** No real people, no LinkedIn data, no live post search. The fixture demonstrates partial counts and deduplication only. |
+| `supplied` | JSON containing both posts and comments, a JSON file, or a CSV pair | **Manually/user supplied.** Use only records you are authorized to process. Post URLs alone do not retrieve comments. |
+| `api` | Configured HTTPS vendor endpoints through the generic adapter | **Configured is not verified.** Use only a licensed/authorized vendor with explicit permission and matching field mapping. This repository does not verify provider entitlements or service terms. |
 
-### Phrase matching
+The application does not scrape LinkedIn, automate sign-in, bypass authentication/CAPTCHA/rate limits, or request LinkedIn pages. The generic API adapter targets configured provider endpoints, not LinkedIn. The test fixture and screenshots must remain clearly identified as synthetic. The test records' 2025 post dates are fixed fixture values and do not demonstrate current recency.
 
-| `phrase_match` (strongest first) | Meaning |
-| --- | --- |
-| `exact` | The literal phrase appears in the snippet. |
-| `variant` | The phrase matches after normalization, such as `K12` versus `K-12` or case and spacing changes. |
-| `tokens_all` | All meaningful search terms appear, without requiring the full phrase. |
-| `tokens_partial` | Some meaningful terms appear. |
-| `none` | No meaningful match. |
+A real run can only be as complete as the supplied/provider source. The app records the reported and retrieved comment counts when available, flags unknown or partial counts, limits pagination according to provider configuration, and surfaces failures. Count agreement is not proof of complete LinkedIn coverage.
 
-Test mode excludes `none`. Supplied and API modes keep the newest eligible records within the source limit and can retain `none`. If all retained posts are `none`, ingestion is saved and analysis, ranking, and ranked exports are skipped. If any retained post matches, commenters from all retained posts remain eligible.
+## Setup
 
-## Quick start
+### Requirements
 
-Use Python 3.12+ and Node.js 20.9+. Open two terminals, one in `backend/` and one in `frontend/`. The commands below use a separate SQLite file for the labeled demo. No `.env` file or model credentials are required.
+- Python **3.12 or newer** (the backend uses Python 3.12 syntax).
+- Node.js **20.9 or newer** and npm.
+- Git.
+- No credentials are needed for the labeled local fixture.
 
-The defaults are `FRONTEND_ORIGIN=http://127.0.0.1:3000` and `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000`. Relative backend paths are resolved from the repository root. The API URL is embedded in the frontend at build time.
+Clone the review branch (after it has been pushed):
 
-### Local setup (Windows PowerShell)
-
-Terminal 1, in `backend/`:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
+```bash
+git clone --branch arena/4b9a1156-edxso-linkedin --single-branch https://github.com/Sharon-Davasia/Edxso_LinkedIn-.git
+cd Edxso_LinkedIn-
 ```
 
+If the branch is not yet published, clone the repository's default branch and switch to the assigned branch after its push:
+
+```bash
+git clone https://github.com/Sharon-Davasia/Edxso_LinkedIn-.git
+cd Edxso_LinkedIn-
+git fetch origin arena/4b9a1156-edxso-linkedin
+git switch --track origin/arena/4b9a1156-edxso-linkedin
+```
+
+### macOS / Linux
+
+From the repository root:
+
+```bash
+python3.12 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -e 'backend/[dev]'
+(cd frontend && npm ci)
+cp .env.example .env
+```
+
+Start the backend in terminal 1:
+
+```bash
+export SQLITE_DB_PATH=backend/data/demo.sqlite3
+export DATA_MODE=test
+export ANALYSIS_MODE=local_only
+(cd backend && .venv/bin/python -m alembic upgrade head)
+(cd backend && .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log)
+```
+
+Start the web application in terminal 2:
+
+```bash
+cd frontend
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- --hostname 0.0.0.0
+```
+
+Open <http://127.0.0.1:3000> (this matches the default `FRONTEND_ORIGIN`). If you prefer `localhost`, set `FRONTEND_ORIGIN=http://localhost:3000` and `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before starting/building the apps. For hosted previews, use the preview proxy URL rather than making browser code call a sandbox-local address; configure both settings for the actual environment.
+
+### Windows PowerShell
+
+From the repository root:
+
 ```powershell
-$env:SQLITE_DB_PATH = 'backend/data/labeled-demo.sqlite3'
-$env:FRONTEND_ORIGIN = 'http://127.0.0.1:3000'
+py -3.12 -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -e 'backend/[dev]'
+Push-Location frontend; npm.cmd ci; Pop-Location
+Copy-Item .env.example .env
+```
+
+Terminal 1:
+
+```powershell
+$env:SQLITE_DB_PATH = 'backend/data/demo.sqlite3'
+$env:DATA_MODE = 'test'
 $env:ANALYSIS_MODE = 'local_only'
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+cd backend
+.venv\Scripts\python.exe -m alembic upgrade head
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log
 ```
 
-Terminal 2, in `frontend/`:
+Terminal 2:
 
 ```powershell
 $env:NEXT_PUBLIC_API_BASE_URL = 'http://127.0.0.1:8000'
-npm.cmd ci
-npm.cmd run dev -- --hostname 127.0.0.1
+cd frontend
+npm.cmd run dev -- --hostname 0.0.0.0
 ```
 
-### macOS and Linux
+`SQLITE_DB_PATH` is resolved relative to the repository root, including when Uvicorn is launched from `backend/`.
 
-Terminal 1, in `backend/`:
+### Optional environment configuration
+
+`.env.example` documents the settings. For a real authorized deployment:
+
+1. Obtain vendor access and confirm the data scope/terms permit the intended retrieval and processing.
+2. Configure `DATA_PROVIDER_BASE_URL`, `DATA_PROVIDER_API_KEY`, endpoint paths, and the provider-specific `DATA_PROVIDER_FIELD_MAPPING`. Never paste secrets into the UI, logs, source control, or chat.
+3. Test the vendor's actual post-search, comment, pagination, and profile capabilities separately. The generic adapter cannot grant entitlements.
+4. Configure an OpenAI-compatible chat and/or embedding endpoint using `LLM_*` and `EMBEDDING_*`. Use only a service permitted to process this data. No provider is verified by this repository merely because variables are set.
+5. Set `ANALYSIS_MODE=auto` to attempt configured model analysis. With absent/unusable model service, results may fall back to `rules+local` and are labeled provisional; this fallback is **not** AI/ML classification. Set `ANALYSIS_MODE=local_only` to avoid model requests entirely.
+
+Never deploy the local MVP publicly without authentication, privacy controls, and a security review.
+
+## Run the required demonstration
+
+The required phrase is configurable and is not hard-coded as the only supported search. For the offline walkthrough, use `K12 B2B Sales` and choose **Labeled test dataset** in the UI, or run from the repository root:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-export SQLITE_DB_PATH=backend/data/labeled-demo.sqlite3
-export ANALYSIS_MODE=local_only FRONTEND_ORIGIN=http://127.0.0.1:3000
-.venv/bin/python -m alembic upgrade head
+export SQLITE_DB_PATH=backend/data/demo.sqlite3
+export ANALYSIS_MODE=local_only
+(cd backend && .venv/bin/python -m alembic upgrade head)
+(cd backend && .venv/bin/python -m cli run --phrase 'K12 B2B Sales' --mode test --posts 5 --top 8 --export-dir ../exports/demo)
 ```
+
+On Windows replace `.venv/bin/python` with `.venv\Scripts\python.exe` and use `py -3.12` for setup. The CLI emits `LABELED_TEST_DATASET`, its run ID, counts, method, and warnings. This is an actual offline execution of the fixture when run locally; it is not live LinkedIn discovery or an AI-backed result. Expected fixture design: five posts; intentionally partial commenter coverage on one post; synthetic profile links; deduplication across comment records. Let the actual command output determine final counts and warnings.
+
+The additional fixture `backend/data/test_dataset_extended/dataset.json` contains two synthetic posts, 22 comments, and 20 placeholder identities, including two people appearing on both posts. Use it to check the alternate phrase `school leadership partnerships`: the fixture yields partial token matches because the snippet text only overlaps on `school`. A regression test covers the import and cross-post deduplication stage. Results remain synthetic, only two posts are available, and this does not prove live discovery, AI analysis, or current recency. See the fixture's [provenance note](backend/data/test_dataset_extended/README.md). For a local full run, set `TEST_DATASET_PATH=backend/data/test_dataset_extended/dataset.json` and run `--phrase 'school leadership partnerships' --mode test --posts 5`; it does not satisfy the five-post demo.
+
+To run the model-enabled acceptance check, configure a real permitted model provider first, set `ANALYSIS_MODE=auto`, run the workflow, and verify that returned rows actually record the model method (for example, `llm+embedding`) with no fallback/review warning. Do not call the local deterministic fallback live AI. Model-backed end-to-end execution has not been verified as part of this checkout.
+
+## Use the UI or CLI
+
+### UI
+
+Open <http://localhost:3000>, select the source, enter a phrase, and run. Review post records and source labels first; then inspect unique commenters, linked posts, analysis method, score explanation, warning/completeness state, and CSV/JSON downloads. Supplied JSON must include comment records linked to supplied post URLs; entering URLs cannot fetch comments.
+
+### CLI
+
+Useful commands from `backend/` (after migration, with `SQLITE_DB_PATH` and settings in the environment):
 
 ```bash
-.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+.venv/bin/python -m cli --help
+.venv/bin/python -m cli run --phrase 'school leadership partnerships' --mode test --posts 5 --top 10 --export-dir ../exports/alternate
+.venv/bin/python -m cli list-runs
+.venv/bin/python -m cli export --run-id RUN_ID --format both --out ../exports/re-export
+.venv/bin/python -m cli purge --run-id RUN_ID
+.venv/bin/python -m cli audit
 ```
 
-Terminal 2, in `frontend/`:
+For supplied data use `--mode supplied --supplied-file /path/to/authorized-records.json`. The JSON must contain `phrase`, `posts`, and `comments`; its post/comment URLs must match. See [the reference](docs/REFERENCE.md) and [input template](backend/data/supplied/template.json).
 
-```bash
-export NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
-npm ci
-npm run dev -- --hostname 127.0.0.1
-```
+## Data model, de-duplication, and traceability
 
-### Verify it works
-
-Open [`GET /health`](http://127.0.0.1:8000/health). It should return `{"status":"ok"}`. Then open <http://127.0.0.1:3000>. API docs are at <http://127.0.0.1:8000/docs>. See the [reference](docs/REFERENCE.md) for optional settings and endpoint details.
-
-### Troubleshooting
-
-| What you see | What to check |
-| --- | --- |
-| **Could not reach the discovery API** | Check [the backend `/health` endpoint](http://127.0.0.1:8000/health). If it fails, start FastAPI and check its logs. If it responds, open the dashboard at `http://127.0.0.1:3000` and make sure `FRONTEND_ORIGIN` exactly matches it. A hostname and an IP are different browser origins. Restart Next.js after changing `NEXT_PUBLIC_API_BASE_URL`; rebuild for production. |
-| SQLite table or column missing | Run `python -m alembic upgrade head` from `backend/`, using the same virtual environment and `SQLITE_DB_PATH` as the API. |
-| Port already in use | Pick unused ports. Update Uvicorn and Next.js `--port` flags and set the corresponding origin and API URL explicitly. |
-| Source unavailable or no matching posts | Use the labeled fixture with `K12 B2B Sales`. For supplied mode, include comment records and check the snippet match tags. |
-| Extra `<body>` attribute appears in a hydration warning | Try the local page in a browser profile with extensions disabled. This can happen when an extension edits the page before React starts. |
-
-## Dashboard walkthrough and CLI
-
-### Six dashboard steps
-
-1. **Enter a phrase.** Choose **Labeled test dataset**, enter `K12 B2B Sales` in **Phrase input**, and select **Run Discovery**.
-2. **Check the posts.** Under **Discovered posts**, inspect the match tags, authors, snippets, and fixture dates. The source links are synthetic placeholders; the post cards and exports hold the evidence.
-3. **Check commenter coverage.** Compare retrieved and reported counts, including **16 retrieved · 18 reported** on P3. The run has 76 retained comment records and 50 deduplicated commenters.
-4. **Read the analysis method.** Open **View workflow graph** or **Run notes**. In the offline demo, `rules+local` uses rules and local text similarity. Its scores are provisional.
-5. **Inspect the ranking.** Open a result in **Ranked school influencers**. Expand **Score breakdown**, compare the explanation with the source excerpts, and try filtering by persona, post, or score.
-6. **Download the snapshot.** Use **Download CSV** and **Download JSON**. Both contain the full ranked run. Keep the two files from the same `run_id`.
-
-### CLI equivalent
-
-One command covers all six stages. In a PowerShell terminal in `backend/` after the quick-start migration, run:
-
-```powershell
-$env:SQLITE_DB_PATH = 'backend/data/labeled-demo.sqlite3'
-$env:ANALYSIS_MODE = 'local_only'
-.\.venv\Scripts\python.exe -m cli run --phrase "K12 B2B Sales" --mode test --posts 5 --top 8 --export-dir "$env:TEMP\edxso-labeled-demo"
-.\.venv\Scripts\python.exe -m cli list-runs
-.\.venv\Scripts\python.exe -m cli audit
-```
-
-On macOS or Linux, use `.venv/bin/python` and an output path such as `/tmp/edxso-labeled-demo`. Set `SQLITE_DB_PATH` and `ANALYSIS_MODE` as in the backend setup above.
-
-| Dashboard stage | Where to see the same result from the CLI |
-| --- | --- |
-| Phrase input | `--phrase` and `--mode`; the output prints the run ID and data source. |
-| Post discovery | `--posts 5`; inspect the `posts` array and `phrase_match` in JSON. |
-| Commenter extraction | Read the `Commenters` and `Links` counts and their IDs in the exports. |
-| Context analysis | Read `Analysis method` in the summary and `analysis_method` and `provisional` in the files. |
-| Ranking | `--top 8` previews eight rows. Component points and explanations are in the exports. |
-| Results and export | `--export-dir` writes both full files; `python -m cli export --run-id RUN_ID --format both --out DIR` re-exports a saved run without reranking. |
-
-See the [CLI and API reference](docs/REFERENCE.md#api-and-cli) for supplied files, resume, and purge.
-
-## Architecture
+The FastAPI app and Typer CLI share Python provider, pipeline, and SQLite code. The main records are `Run`, `Post`, `Commenter`, `PostCommentLink`, and run-scoped model cache entries; migrations are under `backend/migrations/`, with a schema snapshot at [docs/schema.sql](docs/schema.sql).
 
 ```mermaid
 flowchart LR
-    Browser[Next.js dashboard] --> API[FastAPI]
-    API --> Pipeline[Python pipeline]
-    CLI[Typer CLI] --> Pipeline
-    Inputs[Labeled fixture / supplied records / licensed API] --> Adapter[DataProvider]
-    Adapter --> Pipeline
-    Pipeline --- Models[Chat and embeddings / local analysis]
-    Pipeline --> Store[(SQLite)]
-    Store --> Output[Ranked results and CSV / JSON]
+  Phrase --> Provider[Selected source adapter]
+  Provider --> Posts[Posts + provenance]
+  Provider --> Comments[Available comment records]
+  Posts --> Links[Post-commenter relationships]
+  Comments --> Identity[Deduplication and evidence]
+  Links --> Identity
+  Identity --> Context[Optional model analysis / explicit fallback]
+  Context --> Rank[Explainable score]
+  Rank --> UI[Results and CSV / JSON]
 ```
 
-- **Next.js:** Run discovery, inspect evidence, filter results, and download exports.
-- **FastAPI:** Start runs, report progress, serve saved results, and handle deletion.
-- **Typer:** Run the same discovery pipeline and export or audit saved data from a terminal.
-- **Python pipeline:** Ingest through `DataProvider`, deduplicate, analyze, and score.
-- **SQLite:** Store run snapshots, posts, commenters, and traceable comment links.
+Identity resolution prioritizes normalized profile URLs and provider IDs. Name/headline fallbacks are weak identities and flagged; names alone must not imply a stable identity. Each retained comment relationship has its own link row, preserving a many-to-many graph between posts and people.
 
-See [stage contracts](docs/ARCHITECTURE.md) and the [migration-derived schema](docs/schema.sql).
+## AI analysis and ranking
 
-## How ranking works
+When configured, the model path uses structured LLM classification for professional-context categories and embeddings to compare available evidence against school-sector and general-work anchors. Source text is treated as untrusted evidence; fields are validated, supported facts are checked against supplied text, and missing facts remain unknown. The application records its method, review/quality indicators, and explanation evidence. Provider/model errors can trigger a labeled fallback; they do not become verified AI results.
 
-Scores are out of 100. The code adds up to:
+The local fallback combines deterministic evidence rules and local text similarity (`rules+local`); it is explicitly provisional and does **not** meet the assignment's embeddings/LLM criterion. A missing LLM key is not silently represented as a successful model call. The actual model provider, model name, costs, and request usage depend on the operator's configuration; none has been live-verified for this repository in this branch.
 
-- **50 points — persona fit:** Professional context and similarity to school-sector examples.
-- **30 points — multi-school reach:** Evidence of work with or access to several schools.
-- **20 points — engagement depth:** Substantive excerpts and repeat engagement on distinct posts.
+The scoring implementation adds:
 
-Structured LLM classification identifies school-sector signals using source text. Embeddings compare available evidence with K–12 and unrelated examples. The Python ranking formula calculates the points; matching the search phrase alone does not determine the rank.
+- **Up to 50 points:** persona/professional-context fit.
+- **Up to 30 points:** evidence of multi-school reach.
+- **Up to 20 points:** engagement depth across available distinct posts/comments.
 
-The project uses **≥75** as a conservative high-confidence reporting gate. The assignment sets no such cutoff. The dashboard bands are **High ≥80**, **Moderate 50 to <80**, and **Low <50**, with unclassified rows shown separately when applicable. The funnel’s high-fit share uses the 80 threshold. Neither threshold automatically limits the ranked list or exports.
+The code records component scores and an evidence-based explanation; ties use stable deterministic ordering. Missing evidence should limit the score rather than be treated as a negative fact. The method is a prioritization aid, not proof of influence, authority, relationships, or outreach suitability. Search-phrase matching is not a substitute for professional-context analysis. See [ranking specification](docs/specs/ranking.md) for implementation detail and uncertainty.
 
-Persona filters and the persona cluster count saved primary labels. Source role text and evidence of multi-school reach can be visible in the ranking even when a corresponding primary persona bucket is empty. See the [ranking specification](docs/specs/ranking.md) for the formula and tie-breaking rules.
+## Exports
 
-### Analysis modes
+CSV and JSON exports include run ID, source label, submitted phrase, post details, commenter fields, score/method/status, and post-commenter links. CSV represents comment links as repeated rows and retains post-only rows when a post has no links. JSON groups links under both their post and commenter. Formula-leading CSV values are escaped. Treat exports as personal data if the supplied records identify people; store and distribute them accordingly.
 
-- **`ANALYSIS_MODE=auto`:** Uses configured chat and embeddings. Chat can fall back to grounded rules and embeddings to local TF-IDF independently. Fallback scores are provisional. Rows with unusable chat results can be flagged for review.
-- **`ANALYSIS_MODE=local_only`:** Uses rules plus TF-IDF (`rules+local`), with zero model calls and provisional scores. This is the mode used in the documented offline demo.
+Previously checked-in sample exports under `docs/sample-output/` are synthetic test examples only, not current run results.
 
-## Traceability and exports
+## Privacy, retention, and deletion
 
-CSV writes one row per comment link and keeps post-only rows when a post has no links. JSON nests the same comments under both the post and the commenter. Use **`link_id`** to match a comment across all three views, **`post_id`** to identify its source, and **`commenter_id`** to identify the deduplicated person.
+The product may process names, profile URLs, professional headlines/roles, organizations/locations when supplied, public post snippets, and brief comment excerpts. These fields are used only to connect source evidence and support human review for school-network outreach. The app sanitizes recognized contact patterns and limits excerpts, but text sanitization is not anonymization and may not remove all personal data.
 
-| Field | What it tells you |
-| --- | --- |
-| `run_id`, `data_source` | Which discovery run and source produced the records. |
-| `phrase_match`, `comment_completeness` | How the snippet matched and how retrieved counts compare with the source total. |
-| `analysis_method`, `provisional`, `needs_review` | How a score was produced and whether it needs review. |
-| `total_score`, `explanation` | The score and the evidence used to explain it. |
+Data is stored locally in SQLite at `SQLITE_DB_PATH`. `RETENTION_DAYS` is an operator-configured assumption; purge is explicit through `python -m cli purge` and the API. Export files are separate copies and must be deleted separately. Retention, consent, lawful basis, use, cross-border processing, and provider terms must be assessed under applicable data-protection rules; this project does not claim legal compliance. Reuse, redistribution, or model submission must follow the source/provider terms and applicable law. Do not upload data unless authorized.
 
-See the [field glossary](docs/REFERENCE.md#export-glossary), [sample CSV](docs/sample-output/LABELED_TEST_DATASET.csv), and [sample JSON](docs/sample-output/LABELED_TEST_DATASET.json). The sample pair is labeled synthetic. For submission, use the files from the run shown in the video.
+## Testing and verification
 
-## Results and evidence
-
-### Labeled offline demo
-
-`K12 B2B Sales` returned **5 posts, 76 comment links, and 50 unique commenters**. The run used `rules+local`, made **0 model calls**, and is marked provisional. One weak identity lacks a profile URL; the other profile links are intentionally non-resolving `example.invalid` placeholders.
-
-| Demo post | `phrase_match` | Retrieved / reported |
-| --- | --- | ---: |
-| P1 | `exact` | 15 / 15 |
-| P2 | `exact` | 17 / 17 |
-| P3 | `exact` | 16 / 18 |
-| P4 | `variant` | 15 / 15 |
-| P5 | `exact` | 13 / 13 |
-
-P3 is intentionally incomplete to demonstrate `fewer than reported`. The CSV and JSON sample contain the same 76 comment links. See the [fixture ordering smoke test](docs/ASSIGNMENT_REPORT.md#fixture-sanity-check-not-an-accuracy-evaluation).
-
-### Real-data run
-
-The author manually selected five public posts about selling into K–12 schools before ranking them and checked the links and displayed totals on 3 December 2026. In selection order, the retrieved and displayed totals both read **23, 6, 3, 12, 11**. One post matched all search words, three matched some, and one matched none.
-
-| Measure | Final `SUPPLIED` run |
-| --- | --- |
-| Posts / comment links / unique commenters | **5 / 55 / 43** |
-| Method | All 43 rows labeled `llm+embedding`; `analysis_quality=full`; 0 needing review |
-| Role / organization / location populated | **35 / 16 / 0**, out of 43 |
-| Profile URLs present | **42 / 43** |
-| Score minimum / median / maximum | **0.00 / 9.07 / 64.11**; **0** reached the project’s ≥75 reporting gate |
-
-Post dates were approximate, and comment dates were dropped. All 43 commenters appeared on just one selected post, so none earned repeat-engagement points. The private CSV and JSON reconciled with SQLite at the time of the run. See the [technical note evidence](TECHNICAL_NOTE.md#final-model-backed-supplied-run) and [assignment report](docs/ASSIGNMENT_REPORT.md).
-
-## Known gaps and limitations
-
-- Coverage depends on the chosen source. A licensed vendor has not been tested live, and pasting post URLs does not fetch comments.
-- The real selection includes partial and unmatched snippets. It does not establish that the tool found five recent exact matches across LinkedIn.
-- Matching displayed totals does not prove complete extraction. LinkedIn may count replies differently, and some supplied text was truncated. Missing profile facts stay unknown.
-- The synthetic post dates are fixture values. Relative dates shown in the UI do not establish real-world recency.
-- There is no labeled real-data accuracy evaluation, and EDXSO did not verify the rankings. `full` describes which analysis method the run recorded; it is not an accuracy score or proof that every row had embeddable text.
-- The MVP uses local SQLite and in-process jobs. It has no production authentication or durable job queue.
-- Regex redaction is not anonymization. Free text can still identify people.
-
-## Privacy, retention, and compliance
-
-The app stores post URLs, public author fields, dates, and short snippets. For commenters, it stores the supplied display name, profile URL or provider ID when available, headline, supported public role/organization/location, and comment excerpts capped at 280 characters. It removes recognized email and phone patterns from text before storage and keeps run links, scores, and validated model cache records.
-
-The recorded private run used Google Gemini for chat and embeddings. Requests use sanitized headlines and comment excerpts. Classification prompts include internal commenter IDs and short post snippets as context; a configured fallback chat service can receive the same input. Requests omit separate name and profile URL fields. **Provider terms for model processing have not been formally reviewed; this must be completed before any production use.**
-
-The retention window defaults to **30 days**. Run `python -m cli purge` to enforce it, or schedule that command externally. `python -m cli purge --run-id ID` removes an inactive run and its linked SQLite records, including model cache. Source files, downloaded exports, backups, and any provider-held copies are outside this purge. Standard private paths (`.env`, `real-data/`, `exports/`, and SQLite files) are gitignored; keep private files in ignored locations.
-
-The [path to production](TECHNICAL_NOTE.md#path-to-production) lists the data, privacy, ranking, and operating requirements before shared use.
-
-## Deliverables
-
-| Deliverable | Location or status |
-| --- | --- |
-| Working MVP | [Local quick start](#quick-start); the brief permits clear local setup instead of a hosted URL. |
-| GitHub repository | [Source repository](https://github.com/code4wealth/edxso-linkedin-influencer-discovery), with dependencies and [.env.example configuration](.env.example). |
-| 5–10 minute demo | `Demo video: <ADD LINK BEFORE SUBMISSION>`. [7–8 minute recording script](docs/DEMO.md). |
-| Technical note | [Architecture, access, AI method, ranking, limits, and setup](TECHNICAL_NOTE.md). |
-| SQLite schema | [Schema snapshot](docs/schema.sql) and [Alembic migrations](backend/migrations/versions). |
-| CSV and JSON exports | [Labeled CSV](docs/sample-output/LABELED_TEST_DATASET.csv) and [labeled JSON](docs/sample-output/LABELED_TEST_DATASET.json). |
-| Assignment evidence | [Status report](docs/ASSIGNMENT_REPORT.md) and [acceptance and compliance matrix](docs/ASSIGNMENT_TRACEABILITY.md). |
-| Submission materials | [Interview notes](docs/INTERVIEW_NOTES.md) and [submission email draft](docs/SUBMISSION_EMAIL.md). |
-
-## Repository layout
-
-```text
-backend/app/                 FastAPI, providers, ranking, and SQLite models
-backend/cli/                 Typer commands
-backend/data/test_dataset/   Labeled synthetic fixture
-backend/migrations/          SQLite migrations
-backend/tests/               Backend tests and mocked services
-frontend/app/                Next.js dashboard
-frontend/tests/              Frontend tests
-docs/                        Setup reference, evidence, walkthrough, and schema
-```
-
-## Development commands
-
-From the repository root, use `make setup` for development dependencies, including Ruff and pytest. Then run:
+From the repository root after setup:
 
 ```bash
-make test
-make lint
-npm run build --prefix frontend
+(cd backend && .venv/bin/python -m pytest)
+(cd backend && .venv/bin/python -m ruff check .)
+(cd backend && .venv/bin/python -m ruff format --check .)
+(cd frontend && npm test)
+(cd frontend && npm run lint)
+(cd frontend && npm run build)
 ```
 
-On Windows with MinGW, use `mingw32-make` for the Make targets and `npm.cmd` from PowerShell if script execution is restricted. `make test` runs backend and frontend tests; `make lint` checks Ruff lint/format and frontend lint. See [CONTRIBUTING.md](CONTRIBUTING.md) for coverage and other targets.
+The committed test suites cover phrase validation, source adapters, duplicates and cross-post links, partial counts/pagination, malformed model results, ranking, export relationships, and CSV formula protection. These tests require execution in the matching runtime; inherited documentation's historical test totals are not evidence of a fresh run. The consolidated verification status for this branch is recorded in [docs/ASSIGNMENT_REPORT.md](docs/ASSIGNMENT_REPORT.md).
 
-## License
+## Deliverables and demo recording
 
-Software and documentation are licensed under [MIT](LICENSE).
+1. **Working MVP:** local setup above; no public deployment is claimed.
+2. **Repository:** source, Python/Node manifests, `.env.example`, migrations/schema, and documentation are included. GitHub push status belongs to this branch handover and must be verified separately.
+3. **Screen-recorded 5–10 minute demo:** **pending**. No recording is included. Use the precise [recording script](docs/DEMO.md), show the actual running app, state that the data is synthetic, and show actual exports and method disclosures.
+4. **Short technical note:** [TECHNICAL_NOTE.md](TECHNICAL_NOTE.md).
+
+## Historical interface snapshots
+
+The repository includes three inherited screenshots under `docs/images/`. They depict synthetic fixture data and an earlier interface state, were not captured in this sprint, and are not current-run or live-data evidence. A fresh recording/screenshot from the current integrated application is not available yet.
+
+![Inherited historical dashboard screenshot with synthetic test data](docs/images/dashboard-overview.webp)
+
+![Inherited historical ranked results screenshot with synthetic test data](docs/images/ranked-results.webp)
+
+![Inherited historical commenter score drawer with synthetic test data](docs/images/score-breakdown.webp)
+
+## Costs, dependencies, and limitations
+
+Python dependencies are declared in `backend/pyproject.toml`; frontend dependencies and lockfile are in `frontend/package.json` and `frontend/package-lock.json`. Local fixture mode requires no external service. Model APIs can incur usage charges and provider terms/rate limits apply; no price or free-tier guarantee is implied.
+
+Key limits: the test fixture is synthetic, has only five posts and known incomplete comments, uses non-resolving placeholder URLs and historical fixed dates. No live LinkedIn search/comment path is available. The generic licensed-provider adapter requires operator integration and authorization. Profile enrichment depends only on fields lawfully included by the source; no separate profile lookup is implied. No current provider entitlements, model endpoint, live accuracy, complete commenter coverage, production security, deployment, or demo recording has been verified here.

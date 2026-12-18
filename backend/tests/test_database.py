@@ -89,6 +89,8 @@ def test_ingestion_migration_preserves_existing_links(
             post = session.get(Post, "p")
             assert post.phrase_match == "variant"
             assert post.comments_retrieved == 1
+            assert post.retrieved_at.isoformat() == "2025-01-01T00:00:00"
+            assert post_view(post)["retrieved_at"] == "2025-01-01T00:00:00+00:00"
             assert post_view(post)["comment_completeness"] == "completeness unverified"
             assert session.get(Run, "r").stage_statuses == {}
             commenter = session.get(Commenter, "c")

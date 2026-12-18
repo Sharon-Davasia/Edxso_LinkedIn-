@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Post
+from app.db.models import Post, utc_now
 from app.pipeline.dedupe import normalize_url
 from app.privacy import sanitize_text
 from app.providers.base import DataProvider, ProviderDataError
@@ -56,6 +56,7 @@ def persist_posts(session: Session, run_id: str, records: dict[str, PostRecord])
         headline, _ = sanitize_text(record.author_headline or "")
         snippet, _ = sanitize_text(record.snippet, compact=False)
         row.author_name = name
+        row.retrieved_at = utc_now()
         row.author_headline = headline[:POST_SNIPPET_LIMIT].rstrip() or None
         row.posted_at = utc_timestamp(record.posted_at)
         row.snippet = snippet[:POST_SNIPPET_LIMIT]

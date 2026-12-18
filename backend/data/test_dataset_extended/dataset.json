@@ -1,6 +1,6 @@
 {
   "data_source": "LABELED_TEST_DATASET",
-  "phrase": "K12 B2B Sales",
+  "phrase": "school leadership partnerships",
   "disclaimer": "Entirely synthetic. No real people. Not LinkedIn data.",
   "posts": [
     {
@@ -16,7 +16,7 @@
       "author_name": "Test Persona 122",
       "posted_at": "2026-02-11T09:00:00Z",
       "snippet": "K12 B2B Sales: How do you tell whether a pilot is ready to become part of the school routine?",
-      "expected_comment_count": 10,
+      "expected_comment_count": 12,
       "data_source": "LABELED_TEST_DATASET"
     }
   ],
@@ -179,6 +179,22 @@
       "commenter_profile_url": "https://example.invalid/in/test-persona-120",
       "headline": "Community Events Coordinator at Demo Copperjay Arts Circle | Dundee",
       "comment_text": "We put on gallery openings. For a new booking process I ask volunteers to try moving an appointment as well as making one.",
+      "data_source": "LABELED_TEST_DATASET"
+    },
+    {
+      "post_url": "https://example.invalid/posts/extended-2",
+      "commenter_name": "Test Persona 106",
+      "commenter_profile_url": "https://example.invalid/in/test-persona-106",
+      "headline": "Former Principal, Demo Kestrelgate Primary School, Durham",
+      "comment_text": "As a former principal, I would involve the school leadership team before extending a pilot.",
+      "data_source": "LABELED_TEST_DATASET"
+    },
+    {
+      "post_url": "https://example.invalid/posts/extended-2",
+      "commenter_name": "Test Persona 107",
+      "commenter_profile_url": "https://example.invalid/in/test-persona-107",
+      "headline": "Network Operations Lead at Example Northquill Schools Network | Manchester",
+      "comment_text": "Across the network, I would agree partnership expectations before expanding to more schools.",
       "data_source": "LABELED_TEST_DATASET"
     }
   ]
